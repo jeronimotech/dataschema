@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo";
+import { pageGraph, pageMetadata } from "@/lib/seo-exports";
 import { MapExplorer } from "@/components/map/explorer";
 import { MAP_STANDARDS } from "@/lib/map-standards";
 import { isLang } from "@/lib/sites";
@@ -9,8 +11,8 @@ export function generateStaticParams() {
   return [{ site: "www", lang: "en" }, { site: "www", lang: "es" }];
 }
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  const { lang } = await params;
-  return { title: lang === "es" ? "Mapa de implementaciones · dataschema.co" : "Implementations map · dataschema.co" };
+  const p = await params;
+  return isLang(p.lang) ? pageMetadata("www", p.lang, "map") : {};
 }
 
 const SOURCES = [
@@ -26,6 +28,7 @@ export default async function MapPage({ params }: { params: Promise<{ site: stri
   const es = lang === "es";
   return (
     <div className="mx-auto max-w-7xl px-5 py-12">
+      <JsonLd data={pageGraph("www", lang, "map")} />
       <div className="flex flex-col md:flex-row md:items-end gap-6 mb-8">
         <div className="flex-1">
           <div className="kicker mb-3">{es ? "Mapa" : "Map"}</div>

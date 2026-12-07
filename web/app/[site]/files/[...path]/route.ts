@@ -6,8 +6,9 @@ const TYPES: Record<string, string> = {
   ".json": "application/json; charset=utf-8",
   ".yaml": "application/yaml; charset=utf-8",
   ".csv": "text/csv; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
 };
-const ALLOWED = new Set(["schemas", "taxonomy", "examples", "openapi"]);
+const ALLOWED = new Set(["schemas", "taxonomy", "examples", "openapi", "docs"]);
 
 export async function GET(_req: Request, ctx: { params: Promise<{ site: string; path: string[] }> }) {
   const { site, path: parts } = await ctx.params;

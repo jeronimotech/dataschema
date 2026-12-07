@@ -47,6 +47,24 @@ GET  /v1/implementations[?standard=]                  # GeoJSON for the map
 POST /v1/implementations/submissions                  # multipart, evidence required
 ```
 
+## SEO, AEO and LLMs
+
+Every site (`dataschema.co` and each subdomain) serves the following, from `web/app/[site]/meta/`, rewritten by `proxy.ts`:
+
+- `/robots.txt`: AI crawlers are explicitly allowed.
+- `/sitemap.xml`: includes hreflang alternates and image entries.
+- `/llms.txt` and `/llms-full.txt` (the full RDS spec in one file).
+- `/og/{lang}/{page}`: 1200×630 PNG, rendered at build time with IBM Plex (OFL, `web/assets/fonts`).
+
+Every page carries:
+
+- A canonical URL and hreflang alternates (en, es, x-default).
+- Complete Open Graph and Twitter metadata.
+- A schema.org JSON-LD graph: Organization, WebSite, TechArticle, Dataset, WebApplication, BreadcrumbList.
+- On landings, a visible FAQ marked up as FAQPage.
+
+Raw RDS docs are at `rds.dataschema.co/docs/{en,es}/*.md`. Page texts live in `web/lib/seo.ts`, and FAQs in `web/lib/faq.ts`.
+
 ## Admin & metrics
 
 `dataschema.co/{en,es}/admin` (ADMIN_TOKEN, kept only in the browser session):

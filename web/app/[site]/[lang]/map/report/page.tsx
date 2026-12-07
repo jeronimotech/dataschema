@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo";
+import { pageGraph, pageMetadata } from "@/lib/seo-exports";
 import { ReportForm } from "@/components/map/report-form";
 import { MAP_STANDARDS } from "@/lib/map-standards";
 import { isLang } from "@/lib/sites";
@@ -8,9 +11,9 @@ export function generateStaticParams() {
   return [{ site: "www", lang: "en" }, { site: "www", lang: "es" }];
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  return { title: lang === "es" ? "Reportar una implementación · dataschema.co" : "Report an implementation · dataschema.co" };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const p = await params;
+  return isLang(p.lang) ? pageMetadata("www", p.lang, "map/report") : {};
 }
 
 export default async function ReportPage({ params }: { params: Promise<{ site: string; lang: string }> }) {
@@ -19,6 +22,7 @@ export default async function ReportPage({ params }: { params: Promise<{ site: s
   const es = lang === "es";
   return (
     <div className="mx-auto max-w-7xl px-5 py-12">
+      <JsonLd data={pageGraph("www", lang, "map/report")} />
       <a href={`/${lang}/map`} className="text-sm link">← {es ? "Mapa" : "Map"}</a>
       <h1 className="text-4xl font-semibold tracking-tight mt-4 mb-3">{es ? "Reportar una implementación" : "Report an implementation"}</h1>
       <p className="text-ink-2 max-w-3xl mb-10">

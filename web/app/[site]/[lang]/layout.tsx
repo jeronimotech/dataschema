@@ -6,7 +6,6 @@ import { Footer, Header } from "@/components/chrome";
 import { Tracker } from "@/components/tracker";
 import { byId } from "@/lib/standards";
 import { LANGS, SITES, isLang, isSite } from "@/lib/sites";
-import { t } from "@/lib/i18n";
 
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
@@ -15,14 +14,12 @@ export function generateStaticParams() {
   return SITES.flatMap((site) => LANGS.map((lang) => ({ site, lang })));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ site: string; lang: string }> }): Promise<Metadata> {
-  const { site, lang } = await params;
-  if (!isSite(site) || !isLang(lang)) return {};
-  const s = byId(site);
-  const d = t(lang);
-  const title = s ? `${s.acronym} — ${s.name} · dataschema.co` : site === "validator" ? `${d.validator} · dataschema.co` : `dataschema.co — ${d.tagline}`;
-  return { title, description: s ? s.summary[lang] : d.heroBody, metadataBase: new URL("https://dataschema.co") };
-}
+export const metadata: Metadata = {
+  applicationName: "dataschema.co",
+  formatDetection: { telephone: false, email: false, address: false },
+  icons: { icon: "/icon.svg" },
+};
+export const viewport = { themeColor: "#f6f4ef", colorScheme: "light" as const };
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ site: string; lang: string }> }) {
   const { site, lang } = await params;

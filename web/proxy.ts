@@ -4,7 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
 const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "dataschema.co";
 const SITES = new Set(["www", "validator", "rds", "mds", "cds", "gtfs", "gbfs", "wzdx"]);
 const LANGS = new Set(["en", "es"]);
-const RDS_FILES = /^\/(schemas|taxonomy|examples|openapi)\//;
+const RDS_FILES = /^\/(schemas|taxonomy|examples|openapi|docs)\//;
+const META: Record<string, string> = { "/robots.txt": "robots", "/sitemap.xml": "sitemap", "/llms.txt": "llms", "/llms-full.txt": "llms-full" };
 
 function siteFromHost(host: string): string | null {
   const h = host.split(":")[0].toLowerCase();
@@ -41,6 +42,15 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (META[path]) {
+    url.pathname = `/${site}/meta/${META[path]}`;
+    return NextResponse.rewrite(url);
+  }
+  if (path.startsWith("/og/")) {
+    url.pathname = `/${site}/meta${path}`;
+    return NextResponse.rewrite(url);
+  }
+
   if (site === "rds" && RDS_FILES.test(path)) {
     url.pathname = `/rds/files${path}`;
     return NextResponse.rewrite(url);
@@ -58,5 +68,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\\.(?:png|jpg|svg|webp|ico)$).*)"],
+  matcher: ["/((?!_next/|favicon.ico|icon.svg|.*\\.(?:png|jpg|svg|webp|ico)$).*)"],
 };

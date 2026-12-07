@@ -74,6 +74,29 @@ def root():
     return RedirectResponse("/docs")
 
 
+@app.get("/robots.txt", include_in_schema=False)
+def robots():
+    return Response("User-agent: *\nAllow: /docs\nAllow: /openapi.json\nAllow: /llms.txt\nDisallow: /v1/\n"
+                    "# Human docs: https://dataschema.co · LLM summary: https://api.dataschema.co/llms.txt\n",
+                    media_type="text/plain")
+
+
+@app.get("/llms.txt", include_in_schema=False)
+def llms():
+    return Response(
+        "# api.dataschema.co\n\n> Free, keyless, multi-version validation API for open city and mobility data standards "
+        "(MDS, CDS, GBFS, GTFS, WZDx, Open311 GeoReport v2, RDS), by Jerónimo. Validates against any published version, "
+        "not just the latest.\n\n"
+        "- [OpenAPI 3.1](https://api.dataschema.co/openapi.json) · [interactive docs](https://api.dataschema.co/docs)\n"
+        "- `GET /v1/standards`: standards and versions · `GET /v1/standards/{standard}/{version}/types`: document types\n"
+        "- `POST /v1/validate/{standard}/{version}/{doc_type}` (JSON body) → `{valid, errors[]}`\n"
+        "- `POST /v1/validate/gtfs/schedule` (multipart zip)\n"
+        "- `POST /v1/convert/{open311-to-rds|rds-to-open311|rds-to-cds-event|cds-event-to-rds-status}`\n"
+        "- `GET /v1/implementations[?standard=]`: GeoJSON of known implementations\n\n"
+        "## Optional\n\n- [dataschema.co llms.txt](https://dataschema.co/llms.txt)\n- [RDS specification](https://rds.dataschema.co/llms-full.txt)\n",
+        media_type="text/plain")
+
+
 @app.get("/healthz", include_in_schema=False)
 def healthz():
     return {"ok": True}

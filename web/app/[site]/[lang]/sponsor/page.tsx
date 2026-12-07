@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo";
+import { pageGraph, pageMetadata } from "@/lib/seo-exports";
 import { SponsorForm } from "@/components/sponsor-form";
 import { isLang } from "@/lib/sites";
 import { t } from "@/lib/i18n";
@@ -8,6 +11,11 @@ export function generateStaticParams() {
 }
 export const dynamicParams = false;
 
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const p = await params;
+  return isLang(p.lang) ? pageMetadata("rds", p.lang, "sponsor") : {};
+}
+
 export default async function SponsorPage({ params }: { params: Promise<{ site: string; lang: string }> }) {
   const { site, lang } = await params;
   if (site !== "rds" || !isLang(lang)) notFound();
@@ -15,6 +23,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ site: 
   const es = lang === "es";
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 grid md:grid-cols-[1fr_1.3fr] gap-14">
+      <JsonLd data={pageGraph("rds", lang, "sponsor")} />
       <div>
         <div className="kicker mb-3">RDS · {d.sponsors}</div>
         <h1 className="text-4xl font-semibold tracking-tight mb-4">{d.becomeSponsor}</h1>

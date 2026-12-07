@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GeoReport v2 \u2014 POST requests response",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "service_request_id": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "token": {
+        "type": "string"
+      },
+      "service_notice": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "account_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "service_request_id"
+        ]
+      },
+      {
+        "required": [
+          "token"
+        ]
+      }
+    ]
+  },
+  "$id": "https://api.dataschema.co/schemas/open311/georeport-v2/service-request-response.json"
+}

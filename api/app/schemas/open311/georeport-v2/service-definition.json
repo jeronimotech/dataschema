@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GeoReport v2 \u2014 GET services/{service_code}",
+  "type": "object",
+  "required": [
+    "service_code",
+    "attributes"
+  ],
+  "properties": {
+    "service_code": {
+      "type": "string"
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "variable",
+          "code",
+          "datatype",
+          "required",
+          "order"
+        ],
+        "properties": {
+          "variable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "datatype": {
+            "enum": [
+              "string",
+              "number",
+              "datetime",
+              "text",
+              "singlevaluelist",
+              "multivaluelist"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "datatype_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "name"
+              ],
+              "properties": {
+                "key": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "datatype": {
+                  "enum": [
+                    "singlevaluelist",
+                    "multivaluelist"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "values"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$id": "https://api.dataschema.co/schemas/open311/georeport-v2/service-definition.json"
+}

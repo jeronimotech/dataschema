@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f4ef;
+  --color-paper-2: #eeebe3;
+  --color-ink: #14171a;
+  --color-ink-2: #4a4f55;
+  --color-line: #d9d5cc;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent, #e4572e); color: white; }
+
+.kicker { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); }
+.rule { border-top: 1px solid var(--color-line); }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link:hover { text-decoration-color: var(--accent, currentColor); color: var(--accent, inherit); }
+
+/* Spec prose */
+.prose-spec { font-size: 1rem; line-height: 1.7; color: var(--color-ink); max-width: 56rem; }
+.prose-spec h1 { font-size: 2.25rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 1.25rem; }
+.prose-spec h2 { font-size: 1.4rem; font-weight: 600; margin: 2.75rem 0 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); letter-spacing: -0.01em; }
+.prose-spec h3 { font-size: 1.1rem; font-weight: 600; margin: 2rem 0 0.5rem; }
+.prose-spec p, .prose-spec ul, .prose-spec ol { margin: 0 0 1rem; }
+.prose-spec ul { list-style: disc; padding-left: 1.4rem; }
+.prose-spec ol { list-style: decimal; padding-left: 1.4rem; }
+.prose-spec li { margin: 0.25rem 0; }
+.prose-spec a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.prose-spec code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-paper-2); padding: 0.1em 0.35em; border-radius: 3px; }
+.prose-spec pre { background: var(--color-ink); color: #e9e6df; padding: 1rem 1.25rem; border-radius: 6px; overflow-x: auto; margin: 0 0 1.25rem; font-size: 0.85rem; line-height: 1.55; }
+.prose-spec pre code { background: none; padding: 0; color: inherit; }
+.prose-spec table { width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.9rem; display: block; overflow-x: auto; }
+.prose-spec th { text-align: left; font-weight: 600; border-bottom: 2px solid var(--color-ink); padding: 0.45rem 0.75rem 0.45rem 0; white-space: nowrap; }
+.prose-spec td { border-bottom: 1px solid var(--color-line); padding: 0.45rem 0.75rem 0.45rem 0; vertical-align: top; }
+.prose-spec blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--color-ink-2); }
+.prose-spec input[type="checkbox"] { margin-right: 0.4rem; }

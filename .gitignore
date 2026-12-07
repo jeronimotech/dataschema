@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+api/vendor/
+api/dev.sqlite3
+.env
+.env.*
+!.env.example
+.DS_Store
+.railway/
+.playwright-mcp/

@@ -1,0 +1,10 @@
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+jsonschema[format-nongpl]==4.23.*
+referencing==0.35.*
+PyYAML==6.0.*
+python-multipart==0.0.*
+pydantic[email]==2.*
+psycopg[binary]==3.2.*
+pytest==8.*
+httpx==0.28.*

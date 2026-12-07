@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GeoReport v2 \u2014 POST requests (parameters as JSON)",
+  "type": "object",
+  "required": [
+    "service_code"
+  ],
+  "properties": {
+    "jurisdiction_id": {
+      "type": "string"
+    },
+    "service_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lat": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "long": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "address_string": {
+      "type": "string"
+    },
+    "address_id": {
+      "type": "string"
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "email"
+    },
+    "device_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "first_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "media_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "attribute": {
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "lat",
+        "long"
+      ]
+    },
+    {
+      "required": [
+        "address_string"
+      ]
+    },
+    {
+      "required": [
+        "address_id"
+      ]
+    }
+  ],
+  "dependentRequired": {
+    "lat": [
+      "long"
+    ],
+    "long": [
+      "lat"
+    ]
+  },
+  "$id": "https://api.dataschema.co/schemas/open311/georeport-v2/service-request.json"
+}

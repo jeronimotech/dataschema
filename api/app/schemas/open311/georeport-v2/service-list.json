@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GeoReport v2 \u2014 GET services",
+  "description": "Service list (services.json).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "service_code",
+      "service_name",
+      "metadata",
+      "type"
+    ],
+    "properties": {
+      "service_code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "service_name": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "metadata": {
+        "type": "boolean"
+      },
+      "type": {
+        "enum": [
+          "realtime",
+          "batch",
+          "blackbox"
+        ]
+      },
+      "keywords": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "group": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "$id": "https://api.dataschema.co/schemas/open311/georeport-v2/service-list.json"
+}

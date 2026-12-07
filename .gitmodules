@@ -1,0 +1,3 @@
+[submodule "specs/rds"]
+	path = specs/rds
+	url = https://github.com/jeronimotech/rds.git

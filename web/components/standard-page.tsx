@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
-import { fetchVersions } from "@/lib/api";
+import { VersionsTable } from "./versions-table";
 import { byId } from "@/lib/standards";
 import { t } from "@/lib/i18n";
 import { siteUrl, type Lang } from "@/lib/sites";
 
-export async function StandardPage({ id, lang }: { id: string; lang: Lang }) {
+export function StandardPage({ id, lang }: { id: string; lang: Lang }) {
   const s = byId(id);
   if (!s) notFound();
   const d = t(lang);
-  const versions = await fetchVersions(id);
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pt-16 pb-10">
@@ -43,25 +42,8 @@ export async function StandardPage({ id, lang }: { id: string; lang: Lang }) {
           )}
           <div>
             <h2 className="kicker mb-4">{d.versions}</h2>
-            {versions ? (
-              <table className="w-full text-sm">
-                <tbody>
-                  {versions.map((v) => (
-                    <tr key={v.version} className="border-b border-line">
-                      <td className="py-2 pr-4 font-mono font-medium">{v.version}</td>
-                      <td className="py-2 pr-4"><span className="font-mono text-xs uppercase tracking-wide">{d.status[v.status] ?? v.status}</span></td>
-                      <td className="py-2 text-ink-2">
-                        {v.schema_source ? (
-                          <a className="link font-mono text-xs" href={`${v.schema_source.repo}/tree/${v.schema_source.ref}`}>{v.schema_source.label} @ {v.schema_source.ref.slice(0, 7)}</a>
-                        ) : (v.notes ?? "")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <a className="link text-sm" href={siteUrl("validator", lang, `?standard=${s.id}`)}>{d.validator} →</a>
-            )}
+            <VersionsTable id={s.id} statusLabels={d.status}
+              fallback={<a className="link text-sm" href={siteUrl("validator", lang, `?standard=${s.id}`)}>{d.validator} →</a>} />
           </div>
         </div>
 

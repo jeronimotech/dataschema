@@ -16,6 +16,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#standards" className="bg-ink text-paper px-5 py-2.5 rounded text-sm font-medium">{d.directory}</a>
           <a href={siteUrl("validator", lang)} className="border border-ink px-5 py-2.5 rounded text-sm font-medium">{d.validator}</a>
+          <a href={`/${lang}/map`} className="border border-line px-5 py-2.5 rounded text-sm font-medium hover:border-ink">{lang === "es" ? "Mapa de implementaciones" : "Implementations map"}</a>
         </div>
       </section>
 

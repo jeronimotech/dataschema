@@ -22,10 +22,12 @@ export function Header({ site, lang }: { site: Site; lang: Lang }) {
           { href: `/${lang}/spec/overview`, label: d.spec },
           { href: `/${lang}/spec/migrate-from-open311`, label: d.migrate },
           { href: siteUrl("validator", lang, "?standard=rds"), label: d.validator },
+          { href: siteUrl("www", lang, "/map?standard=rds"), label: lang === "es" ? "Mapa" : "Map" },
           { href: `/${lang}/sponsor`, label: d.becomeSponsor },
         ]
       : [
           { href: siteUrl("www", lang, "#standards"), label: d.directory },
+          { href: siteUrl("www", lang, "/map"), label: lang === "es" ? "Mapa" : "Map" },
           { href: siteUrl("validator", lang), label: d.validator },
           { href: `${API_URL}/docs`, label: "API" },
         ];

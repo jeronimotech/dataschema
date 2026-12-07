@@ -20,6 +20,7 @@ export function StandardPage({ id, lang }: { id: string; lang: Lang }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={s.official[0].url} className="bg-ink text-paper px-5 py-2.5 rounded text-sm font-medium">{d.official} ↗</a>
           <a href={siteUrl("validator", lang, `?standard=${s.id}`)} className="border border-ink px-5 py-2.5 rounded text-sm font-medium">{d.validate} {s.acronym}</a>
+          <a href={siteUrl("www", lang, `/map?standard=${s.id}`)} className="border border-line px-5 py-2.5 rounded text-sm font-medium hover:border-ink">{lang === "es" ? "¿Dónde se usa?" : "Where is it used?"}</a>
         </div>
       </section>
 

@@ -192,3 +192,38 @@ def test_sponsor_application(tmp_path, monkeypatch):
     assert r.status_code == 201, r.text
     assert len(sponsors.list_all()) == 1
     assert client.get("/v1/sponsor-applications").status_code == 401
+
+
+# ------------------------------------------------------------------ implementations map
+
+def test_implementations_seed_and_review_flow(tmp_path, monkeypatch):
+    from app import implementations, sponsors
+    monkeypatch.setattr(sponsors, "SQLITE_PATH", tmp_path / "m.sqlite3")
+    monkeypatch.setenv("ADMIN_TOKEN", "secret")
+    implementations.init_db()
+
+    fc = client.get("/v1/implementations", params={"standard": "rds"}).json()
+    assert fc["type"] == "FeatureCollection" and fc["metadata"]["count"] >= 2
+    assert all(f["properties"]["standard"] == "rds" for f in fc["features"])
+    assert client.get("/v1/implementations").json()["metadata"]["count"] > 1000  # seeded GTFS/GBFS/WZDx/MDS
+
+    form = {"standard": "cds", "organization": "Ciudad Demo", "place": "Medellín", "lat": "6.2442", "lon": "-75.5812",
+            "contact_name": "Ana", "email": "ana@example.org", "consent": "true", "country": "co", "language": "es"}
+    assert client.post("/v1/implementations/submissions", data=form).status_code == 422  # no evidence
+    r = client.post("/v1/implementations/submissions", data=form,
+                    files={"evidence_file": ("acta.pdf", b"%PDF-1.4 demo", "application/pdf")})
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+
+    def cds_count():
+        return client.get("/v1/implementations", params={"standard": "cds"}).json()["metadata"]["count"]
+
+    before = cds_count()  # pending submissions are not public
+    auth = {"authorization": "Bearer secret"}
+    assert client.get("/v1/implementations/submissions").status_code == 401
+    pending = client.get("/v1/implementations/submissions", headers=auth).json()["data"]
+    assert pending[0]["id"] == rid and pending[0]["has_file"]
+    assert client.get(f"/v1/implementations/submissions/{rid}/evidence", headers=auth).content.startswith(b"%PDF")
+    assert client.post(f"/v1/implementations/submissions/{rid}/review", headers=auth,
+                       json={"decision": "approve", "note": "ok"}).status_code == 200
+    assert cds_count() == before + 1

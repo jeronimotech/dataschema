@@ -5,11 +5,11 @@ import os
 import secrets
 from typing import Any
 
-from fastapi import Body, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import convert, sponsors
+from . import convert, implementations, sponsors
 from .gtfs import validate_gtfs
 from .registry import STANDARDS, get_version
 from .store import list_doc_types
@@ -43,6 +43,7 @@ MAX_JSON_BYTES = 20 * 1024 * 1024
 @app.on_event("startup")
 def _startup() -> None:
     sponsors.init_db()
+    implementations.init_db()
 
 
 @app.get("/", include_in_schema=False)
@@ -195,9 +196,114 @@ def apply_sponsor(application: sponsors.SponsorApplication, request: Request):
     return {"ok": True, "id": rid}
 
 
-@app.get("/v1/sponsor-applications", tags=["Sponsors"], summary="List applications (admin token required)")
-def list_sponsors(authorization: str = Header("")):
+def _require_admin(authorization: str) -> None:
     token = os.environ.get("ADMIN_TOKEN")
     if not token or not secrets.compare_digest(authorization.removeprefix("Bearer "), token):
         raise HTTPException(401, "Unauthorized")
+
+
+def _client_ip(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+
+
+@app.get("/v1/sponsor-applications", tags=["Sponsors"], summary="List applications (admin token required)")
+def list_sponsors(authorization: str = Header("")):
+    _require_admin(authorization)
     return {"data": sponsors.list_all()}
+
+
+# ----------------------------------------------------------------- implementations map
+
+@app.get("/v1/implementations", tags=["Implementations"],
+         summary="Where each standard is implemented (GeoJSON)",
+         description="Seeded from official sources (Mobility Database, U.S. DOT WZDx registry, OMF agencies.csv, RDS "
+                     "maintainers) plus community submissions approved by maintainers. Each feature carries its source.")
+def list_implementations(response: Response, standard: str | None = Query(None)):
+    if standard and standard not in STANDARDS:
+        raise HTTPException(404, f"Unknown standard '{standard}'")
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return implementations.feature_collection(standard)
+
+
+@app.post("/v1/implementations/submissions", tags=["Implementations"], status_code=201,
+          summary="Report a place where a standard is implemented (with evidence; published after review)")
+async def submit_implementation(
+    request: Request,
+    standard: str = Form(...),
+    organization: str = Form(..., min_length=2, max_length=200),
+    place: str = Form(..., min_length=2, max_length=200),
+    lat: float = Form(..., ge=-90, le=90),
+    lon: float = Form(..., ge=-180, le=180),
+    contact_name: str = Form(..., min_length=2, max_length=200),
+    email: str = Form(..., max_length=254),
+    consent: bool = Form(...),
+    evidence_urls: str = Form("", description="One URL per line: official page, open data portal, feed, contract, news…"),
+    versions: str | None = Form(None, max_length=100),
+    role: str | None = Form(None, max_length=100, description="e.g. city agency, operator, app"),
+    country: str | None = Form(None, max_length=2),
+    url: str | None = Form(None, max_length=500),
+    description: str | None = Form(None, max_length=4000),
+    language: str | None = Form(None, pattern=r"^(en|es)$"),
+    website_url_confirm: str | None = Form(None),
+    evidence_file: UploadFile | None = File(None, description="Optional: image or PDF, max 5 MB"),
+):
+    if website_url_confirm:
+        return {"ok": True}  # honeypot
+    if standard not in STANDARDS:
+        raise HTTPException(422, f"Unknown standard '{standard}'")
+    if not consent:
+        raise HTTPException(422, "Consent is required")
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(422, "Invalid email")
+    urls = [u.strip() for u in evidence_urls.splitlines() if u.strip()][:10]
+    if any(not u.startswith(("https://", "http://")) or len(u) > 1000 for u in urls):
+        raise HTTPException(422, "Evidence URLs must start with http:// or https://")
+    for u in (url,):
+        if u and not u.startswith(("https://", "http://")):
+            raise HTTPException(422, "url must start with http:// or https://")
+    file = None
+    if evidence_file and evidence_file.filename:
+        data = await evidence_file.read(implementations.MAX_FILE + 1)
+        if len(data) > implementations.MAX_FILE:
+            raise HTTPException(413, "Evidence file larger than 5 MB")
+        mime = evidence_file.content_type or ""
+        if mime not in implementations.ALLOWED_MIME:
+            raise HTTPException(422, "Evidence file must be JPEG, PNG, WebP or PDF")
+        file = (data, evidence_file.filename[:200], mime)
+    if not urls and not file:
+        raise HTTPException(422, "Evidence is required: at least one URL or a file")
+    if sponsors.rate_limited("impl:" + _client_ip(request), max_per_hour=10):
+        raise HTTPException(429, "Too many submissions from this address; try again later")
+    rid = implementations.save_submission({
+        "standard": standard, "versions": versions, "organization": organization.strip(), "role": role,
+        "place": place.strip(), "country": (country or "").upper() or None, "lat": lat, "lon": lon, "url": url,
+        "description": description, "evidence_urls": urls, "contact_name": contact_name.strip(), "email": email.strip(),
+        "language": language,
+    }, file, {"user_agent": request.headers.get("user-agent", "")[:300]})
+    return {"ok": True, "id": rid, "status": "new"}
+
+
+@app.get("/v1/implementations/submissions", tags=["Implementations"], summary="Submissions to review (admin)")
+def list_impl_submissions(authorization: str = Header(""), status: str | None = Query("new", pattern=r"^(new|approved|rejected)$")):
+    _require_admin(authorization)
+    return {"data": implementations.list_submissions(status)}
+
+
+@app.get("/v1/implementations/submissions/{rid}/evidence", tags=["Implementations"], summary="Download evidence file (admin)")
+def impl_evidence(rid: str, authorization: str = Header("")):
+    _require_admin(authorization)
+    f = implementations.get_file(rid)
+    if not f:
+        raise HTTPException(404, "No file")
+    data, name, mime = f
+    safe = "".join(c for c in name if c.isalnum() or c in "._-") or "evidence"
+    return Response(data, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{safe}"'})
+
+
+@app.post("/v1/implementations/submissions/{rid}/review", tags=["Implementations"], summary="Approve or reject (admin)")
+def impl_review(rid: str, authorization: str = Header(""),
+                decision: str = Body(..., pattern=r"^(approve|reject)$"), note: str | None = Body(None)):
+    _require_admin(authorization)
+    if not implementations.review(rid, decision, note):
+        raise HTTPException(404, "Submission not found")
+    return {"ok": True, "status": "approved" if decision == "approve" else "rejected"}

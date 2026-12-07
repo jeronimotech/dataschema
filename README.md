@@ -43,6 +43,24 @@ POST /v1/validate/{standard}/{version}/{doc_type}     # JSON body
 POST /v1/validate/gtfs/schedule                       # multipart zip
 POST /v1/convert/open311-to-rds | rds-to-open311 | rds-to-cds-event | cds-event-to-rds-status
 POST /v1/sponsor-applications
+GET  /v1/implementations[?standard=]                  # GeoJSON for the map
+POST /v1/implementations/submissions                  # multipart, evidence required
+```
+
+## Implementations map
+
+`dataschema.co/{en,es}/map` (Leaflet + OpenStreetMap tiles) shows where each standard is used:
+
+- **Seed** from official sources, regenerated with `api/scripts/seed_implementations.py` into `api/data/implementations.seed.json`:
+  Mobility Database (GTFS, GBFS; Apache-2.0), U.S. DOT WZDx Feed Registry, OMF `agencies.csv` (MDS; geocoded once with Nominatim), RDS maintainers.
+- **Community** reports at `/{lang}/map/report`, with evidence (links and/or an image/PDF). They are published only after review:
+
+```bash
+AUTH="Authorization: Bearer $ADMIN_TOKEN"
+curl -H "$AUTH" https://api.dataschema.co/v1/implementations/submissions?status=new
+curl -H "$AUTH" -OJ https://api.dataschema.co/v1/implementations/submissions/<id>/evidence
+curl -H "$AUTH" -H 'content-type: application/json' -d '{"decision":"approve","note":"verified"}' \
+     https://api.dataschema.co/v1/implementations/submissions/<id>/review
 ```
 
 Adding a version: add it to `api/app/registry.py` with its repo, commit SHA and folders, run `python scripts/vendor.py`, and run the tests.

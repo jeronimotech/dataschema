@@ -37,3 +37,16 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .prose-spec td { border-bottom: 1px solid var(--color-line); padding: 0.45rem 0.75rem 0.45rem 0; vertical-align: top; }
 .prose-spec blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--color-ink-2); }
 .prose-spec input[type="checkbox"] { margin-right: 0.4rem; }
+
+/* Map */
+.ds-map .leaflet-tile-pane { filter: grayscale(0.9) contrast(0.95) brightness(1.04); }
+.ds-map { background: var(--color-paper-2); font-family: var(--font-sans); }
+.ds-cluster-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.ds-cluster { border-radius: 9999px; background: rgba(20, 23, 26, 0.88); color: #f6f4ef; font: 500 12px var(--font-mono); box-shadow: 0 0 0 4px rgba(20, 23, 26, 0.18); }
+.ds-pop { font-family: var(--font-sans); font-size: 13px; line-height: 1.45; min-width: 190px; }
+.ds-pop-tag { font: 600 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ds-pop-title { font-weight: 600; font-size: 14px; margin: 2px 0; }
+.ds-pop-sub { color: var(--color-ink-2); }
+.ds-pop a { text-decoration: underline; text-underline-offset: 2px; color: var(--color-ink); }
+.ds-pop-src { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--color-line); font-size: 11px; color: var(--color-ink-2); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--color-ink-2); }

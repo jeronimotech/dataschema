@@ -141,7 +141,7 @@ def report(days: int) -> dict:
             "api_calls": q("SELECT COUNT(*) FROM api_requests WHERE day >= ?")[0][0],
             "validations": q("SELECT COUNT(*) FROM api_requests WHERE route = '/v1/validate' AND day >= ?")[0][0],
             "valid": q("SELECT COUNT(*) FROM api_requests WHERE route = '/v1/validate' AND valid = 1 AND day >= ?")[0][0],
-            "conversions": q("SELECT COUNT(*) FROM api_requests WHERE route LIKE '/v1/convert/%' AND day >= ?")[0][0],
+            "conversions": q("SELECT COUNT(*) FROM api_requests WHERE substr(route, 1, 12) = '/v1/convert/' AND day >= ?")[0][0],
             "api_clients": q("SELECT COUNT(DISTINCT visitor || day) FROM api_requests WHERE client = 'external' AND day >= ?")[0][0],
             "sponsor_applications": q("SELECT COUNT(*) FROM sponsor_applications WHERE created_at >= ?")[0][0],
             "implementation_reports": q("SELECT COUNT(*) FROM implementation_submissions WHERE created_at >= ?")[0][0],

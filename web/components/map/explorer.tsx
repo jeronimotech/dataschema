@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { API_URL } from "@/lib/sites";
@@ -15,6 +16,7 @@ export function MapExplorer({ lang, standards }: { lang: "en" | "es"; standards:
   const [all, setAll] = useState<Feature[] | null>(null);
   const [error, setError] = useState(false);
   const [active, setActive] = useState<Set<string>>(new Set(standards.map((s) => s.id)));
+  const [origin, setOrigin] = useState<"all" | "official" | "community">("all");
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("standard");
@@ -27,12 +29,17 @@ export function MapExplorer({ lang, standards }: { lang: "en" | "es"; standards:
     for (const f of all ?? []) c[f.properties.standard] = (c[f.properties.standard] ?? 0) + 1;
     return c;
   }, [all]);
-  const countries = useMemo(() => new Set((all ?? []).filter((f) => active.has(f.properties.standard)).map((f) => f.properties.country).filter(Boolean)).size, [all, active]);
-  const shown = useMemo(() => (all ?? []).filter((f) => active.has(f.properties.standard)), [all, active]);
+  const byOrigin = (f: Feature) => origin === "all" || (origin === "community") === Boolean(f.properties.community);
+  const shown = useMemo(() => (all ?? []).filter((f) => active.has(f.properties.standard) && byOrigin(f)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [all, active, origin]);
+  const countries = useMemo(() => new Set(shown.map((f) => f.properties.country).filter(Boolean)).size, [shown]);
+  const communityCount = useMemo(() => (all ?? []).filter((f) => f.properties.community).length, [all]);
   const colors = Object.fromEntries(standards.map((s) => [s.id, s.accent]));
   const acronyms = Object.fromEntries(standards.map((s) => [s.id, s.acronym]));
 
   function toggle(id: string) {
+    track("map_filter", { standard: id });
     setActive((prev) => {
       const n = new Set(prev);
       if (n.has(id) && n.size === 1) return new Set(standards.map((s) => s.id));
@@ -59,6 +66,21 @@ export function MapExplorer({ lang, standards }: { lang: "en" | "es"; standards:
         })}
         <span className="ml-auto text-xs text-ink-2 font-mono">
           {all && `${shown.length.toLocaleString(lang)} ${lang === "es" ? "implementaciones" : "implementations"} · ${countries} ${lang === "es" ? "países" : "countries"}`}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+        <div className="flex rounded-full border border-line overflow-hidden font-mono">
+          {([["all", lang === "es" ? "Todas" : "All"], ["official", lang === "es" ? "Fuente oficial" : "Official source"], ["community", lang === "es" ? `Solo dataschema.co (${communityCount})` : `dataschema.co only (${communityCount})`]] as const).map(([k, label]) => (
+            <button key={k} onClick={() => setOrigin(k)} className={`px-3 py-1.5 ${origin === k ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"}`}>{label}</button>
+          ))}
+        </div>
+        <span className="flex items-center gap-2 text-ink-2">
+          <svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#14171a" stroke="#fff" strokeWidth="1.5" /></svg>
+          {lang === "es" ? "Registrado en la fuente oficial del estándar" : "Listed in the standard's official source"}
+        </span>
+        <span className="flex items-center gap-2 text-ink-2">
+          <svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#14171a" strokeWidth="2.5" /></svg>
+          {lang === "es" ? "Solo en dataschema.co: reportado por la comunidad y verificado" : "dataschema.co only: community-reported and verified"}
         </span>
       </div>
       {error ? (

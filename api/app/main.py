@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import json
 import os
+import asyncio
 import secrets
+import time
 from typing import Any
 
 from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import convert, implementations, sponsors
+from . import convert, implementations, metrics, sponsors
 from .gtfs import validate_gtfs
 from .registry import STANDARDS, get_version
 from .store import list_doc_types
@@ -40,10 +42,31 @@ app.add_middleware(
 MAX_JSON_BYTES = 20 * 1024 * 1024
 
 
+@app.middleware("http")
+async def _record_usage(request: Request, call_next):
+    t0 = time.perf_counter()
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/v1/") and request.method != "OPTIONS" and not path.startswith(("/v1/collect", "/v1/metrics")):
+        origin = request.headers.get("origin") or request.headers.get("referer") or ""
+        client = "web" if ("dataschema.co" in origin or "localhost" in origin) else "external"
+        args = (request.method, path, response.status_code, int((time.perf_counter() - t0) * 1000),
+                getattr(request.state, "valid", None), _client_ip(request), request.headers.get("user-agent", ""), client)
+
+        def _write():
+            try:
+                metrics.record_api(*args)
+            except Exception:  # metrics must never break the API
+                pass
+        asyncio.get_running_loop().run_in_executor(None, _write)
+    return response
+
+
 @app.on_event("startup")
 def _startup() -> None:
     sponsors.init_db()
     implementations.init_db()
+    metrics.init_db()
 
 
 @app.get("/", include_in_schema=False)
@@ -134,15 +157,19 @@ async def validate(standard: str, version: str, doc_type: str, request: Request,
         raise HTTPException(400, "Use POST /v1/validate/gtfs/schedule with a zip upload")
     doc = await _read_json(request)
     try:
-        return validate_document(std, ver, doc_type, doc, unwrap=unwrap)
+        result = validate_document(std, ver, doc_type, doc, unwrap=unwrap)
+        request.state.valid = bool(result.get("valid"))
+        return result
     except KeyError as e:
         raise HTTPException(404, str(e)) from e
 
 
 @app.post("/v1/validate/gtfs/schedule", tags=["Validation"], summary="Validate a GTFS Schedule zip (structural checks)")
-async def validate_gtfs_feed(file: UploadFile = File(..., description="GTFS zip, max 100 MB")):
+async def validate_gtfs_feed(request: Request, file: UploadFile = File(..., description="GTFS zip, max 100 MB")):
     data = await file.read(100 * 1024 * 1024 + 1)
-    return validate_gtfs(data)
+    result = validate_gtfs(data)
+    request.state.valid = bool(result.get("valid"))
+    return result
 
 
 # ----------------------------------------------------------------- conversion
@@ -307,3 +334,29 @@ def impl_review(rid: str, authorization: str = Header(""),
     if not implementations.review(rid, decision, note):
         raise HTTPException(404, "Submission not found")
     return {"ok": True, "status": "approved" if decision == "approve" else "rejected"}
+
+
+# ----------------------------------------------------------------- metrics (first-party, cookieless)
+
+@app.post("/v1/collect", include_in_schema=False, status_code=204)
+async def collect(request: Request):
+    raw = await request.body()
+    if len(raw) > 4096:
+        return Response(status_code=204)
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return Response(status_code=204)
+    if isinstance(payload, dict):
+        ip, ua = _client_ip(request), request.headers.get("user-agent", "")
+        try:
+            await asyncio.get_running_loop().run_in_executor(None, metrics.record_web, payload, ip, ua)
+        except Exception:
+            pass
+    return Response(status_code=204)
+
+
+@app.get("/v1/metrics", tags=["Metrics"], summary="Site and API metrics (admin token required)")
+def get_metrics(days: int = Query(30, ge=1, le=365), authorization: str = Header("")):
+    _require_admin(authorization)
+    return metrics.report(days)

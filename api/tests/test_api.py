@@ -227,3 +227,28 @@ def test_implementations_seed_and_review_flow(tmp_path, monkeypatch):
     assert client.post(f"/v1/implementations/submissions/{rid}/review", headers=auth,
                        json={"decision": "approve", "note": "ok"}).status_code == 200
     assert cds_count() == before + 1
+
+
+def test_metrics_collect_and_report(monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "t0ken")
+    from app import implementations, metrics, sponsors
+    sponsors.init_db(); implementations.init_db(); metrics.init_db()
+    ua = {"user-agent": "Mozilla/5.0 (Macintosh) AppleWebKit Chrome/140 Safari/537"}
+    for path in ("/es/map", "/es/map", "/en"):
+        r = client.post("/v1/collect", content=json.dumps({"type": "pageview", "site": "www", "path": path, "lang": path[1:3],
+                                                         "referrer": "https://news.ycombinator.com/item"}), headers=ua)
+        assert r.status_code == 204
+    client.post("/v1/collect", content=json.dumps({"type": "event", "name": "click", "props": {"label": "Map", "href": "/es/map"}}), headers=ua)
+    client.post("/v1/collect", content=json.dumps({"type": "pageview", "path": "/x"}), headers={"user-agent": "Googlebot/2.1"})
+    ex = load("report.traffic.json")
+    client.post("/v1/validate/rds/0.1/report", json=ex)
+    client.post("/v1/validate/rds/0.1/report", json={"nope": 1})
+    import time; time.sleep(0.3)  # api records are written off the request path
+    assert client.get("/v1/metrics").status_code == 401
+    m = client.get("/v1/metrics?days=7", headers={"authorization": "Bearer t0ken"}).json()
+    assert m["totals"]["pageviews"] >= 3 and m["totals"]["visitors"] >= 1
+    assert m["totals"]["validations"] >= 2 and m["totals"]["valid"] >= 1
+    assert any(r["key"] == "news.ycombinator.com" for r in m["breakdowns"]["referrers"])
+    assert any("Map" in r["key"] for r in m["breakdowns"]["clicks"])
+    assert len(m["series"]) == 7
+    assert all(r["key"] != "/x" for r in m["breakdowns"]["pages"])  # bots ignored

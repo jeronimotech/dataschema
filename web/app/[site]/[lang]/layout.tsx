@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "../../globals.css";
 import { Footer, Header } from "@/components/chrome";
+import { Tracker } from "@/components/tracker";
 import { byId } from "@/lib/standards";
 import { LANGS, SITES, isLang, isSite } from "@/lib/sites";
 import { t } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export default async function Layout({ children, params }: { children: React.Rea
         <Header site={site} lang={lang} />
         <main className="flex-1">{children}</main>
         <Footer site={site} lang={lang} />
+        <Tracker site={site} lang={lang} />
       </body>
     </html>
   );

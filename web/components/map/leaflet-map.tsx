@@ -46,9 +46,18 @@ function popup(f: Feature, accent: string, acronym: string, lang: "en" | "es") {
     const e = link(u, lang === "es" ? "Evidencia ↗" : "Evidence ↗");
     root.append(el("br"), e);
   }
+  const badge = el("div", p.community
+    ? (lang === "es" ? "Solo en dataschema.co · verificado" : "dataschema.co only · verified")
+    : (lang === "es" ? "Fuente oficial" : "Official source"), p.community ? "ds-pop-badge ds-pop-badge-community" : "ds-pop-badge");
+  root.append(badge);
   const src = el("div", undefined, "ds-pop-src");
-  src.append(lang === "es" ? "Fuente: " : "Source: ", link(p.source.url, p.source.name), ` · ${p.source.license}`);
-  if (p.community) src.append(lang === "es" ? " · reportado por la comunidad" : " · community-reported");
+  if (p.community) {
+    src.append(lang === "es"
+      ? "Reportado por la comunidad con evidencia y revisado por Jerónimo. Aún no figura en el registro oficial del estándar."
+      : "Reported by the community with evidence and reviewed by Jerónimo. Not yet in the standard's official registry.");
+  } else {
+    src.append(link(p.source.url, p.source.name), ` · ${p.source.license}`);
+  }
   root.append(src);
   return root;
 }
@@ -88,13 +97,16 @@ export default function LeafletMap({
       iconCreateFunction: (c) => {
         const n = c.getChildCount();
         const size = n < 10 ? 30 : n < 100 ? 36 : 44;
-        return L.divIcon({ html: `<div class="ds-cluster-inner">${n}</div>`, className: "ds-cluster", iconSize: [size, size] });
+        const mixed = c.getAllChildMarkers().some((m) => (m.options as L.CircleMarkerOptions).fillColor === "#ffffff");
+        return L.divIcon({ html: `<div class="ds-cluster-inner">${n}</div>`, className: mixed ? "ds-cluster ds-cluster-community" : "ds-cluster", iconSize: [size, size] });
       },
     });
     for (const f of features) {
       const [lon, lat] = f.geometry.coordinates;
       const color = colors[f.properties.standard] ?? "#14171a";
-      const mk = L.circleMarker([lat, lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 0.95 });
+      const mk = f.properties.community
+        ? L.circleMarker([lat, lon], { radius: 6.5, color, weight: 3, fillColor: "#ffffff", fillOpacity: 1 })
+        : L.circleMarker([lat, lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 0.95 });
       mk.bindPopup(() => popup(f, color, acronyms[f.properties.standard] ?? f.properties.standard, lang));
       g.addLayer(mk);
     }

@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import { useState } from "react";
 import { API_URL } from "@/lib/sites";
 
@@ -45,6 +46,7 @@ export function SponsorForm({ lang }: { lang: "en" | "es" }) {
         setState("error");
         return;
       }
+      track("sponsor_application");
       setState("ok");
     } catch {
       setState("error");

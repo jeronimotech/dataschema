@@ -50,3 +50,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .ds-pop a { text-decoration: underline; text-underline-offset: 2px; color: var(--color-ink); }
 .ds-pop-src { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--color-line); font-size: 11px; color: var(--color-ink-2); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--color-ink-2); }
+.ds-cluster-community { box-shadow: 0 0 0 4px rgba(20, 23, 26, 0.18), 0 0 0 7px #ffffff, 0 0 0 9px rgba(20, 23, 26, 0.55); }
+.ds-pop-badge { display: inline-block; margin-top: 6px; font: 500 10px var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: var(--color-ink); color: var(--color-paper); }
+.ds-pop-badge-community { background: #fff; color: var(--color-ink); border: 1.5px dashed var(--color-ink); }

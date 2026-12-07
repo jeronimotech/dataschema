@@ -47,6 +47,14 @@ GET  /v1/implementations[?standard=]                  # GeoJSON for the map
 POST /v1/implementations/submissions                  # multipart, evidence required
 ```
 
+## Admin & metrics
+
+`dataschema.co/{en,es}/admin` (ADMIN_TOKEN, kept only in the browser session):
+
+- **Metrics**: first-party, cookieless analytics. The site sends page views and clicks to `POST /v1/collect`, and an API middleware records every call (route, standard, version, document type, pass/fail, latency, web vs external caller). No third parties and no cookies. Raw IPs are never stored; visitors are a salted hash that rotates daily. Bots and Do-Not-Track are excluded. Report: `GET /v1/metrics?days=30`.
+- **Implementation reports**: approve or reject them, with the evidence attached.
+- **Sponsor applications**.
+
 ## Implementations map
 
 `dataschema.co/{en,es}/map` (Leaflet + OpenStreetMap tiles) shows where each standard is used:

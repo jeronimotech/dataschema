@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/sites";
@@ -66,6 +67,7 @@ export function ReportForm({ lang, standards }: { lang: "en" | "es"; standards: 
         setState("error");
         return;
       }
+      track("implementation_report", { standard: String(fd.get("standard")) });
       setState("ok");
     } catch (err) {
       setMsg((err as Error).message);

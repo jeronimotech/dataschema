@@ -58,12 +58,16 @@ export function RdsLanding({ lang }: { lang: Lang }) {
           <div>
             <div className="kicker mb-2">{d.implementers}</div>
             <ul className="space-y-2">
-              <li><a href="https://multando.com" className="text-xl font-semibold link">Multando</a> <span className="text-sm text-ink-2">· multando.com</span></li>
               <li>
                 <span className="text-xl font-semibold">Salvajes en la Vía</span>
-                <div className="text-sm text-ink-2">{es ? "Secretaría Distrital de Movilidad de Bogotá" : "Bogotá District Mobility Secretariat (SDM)"}</div>
+                <div className="text-sm text-ink-2">{es ? "Receptor de Bogotá · Secretaría Distrital de Movilidad" : "Receiver for Bogotá · District Mobility Secretariat (SDM)"}</div>
+              </li>
+              <li>
+                <a href="https://multando.com" className="text-xl font-semibold link">Multando</a>
+                <div className="text-sm text-ink-2">{es ? "Cliente · proyecto de código abierto" : "Client · open-source project"}</div>
               </li>
             </ul>
+            <a href={`/${lang}/spec/governance`} className="inline-block mt-3 text-xs text-ink-2 link">{es ? "Conformidad autodeclarada · verificación pendiente" : "Self-declared conformance · verification pending"}</a>
           </div>
           <div>
             <div className="kicker mb-2">{d.sponsors}</div>

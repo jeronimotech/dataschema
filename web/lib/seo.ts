@@ -112,7 +112,7 @@ export function pageInfo(site: Site, lang: Lang, page: string): PageInfo {
     return { ...base, title: es ? "RDS — Report Data Specification: el estándar abierto de reportes ciudadanos" : "RDS — Report Data Specification: the open standard for citizen reports",
       ogTitle: es ? "El estándar abierto para los reportes ciudadanos." : "The open standard for citizen reports.",
       description: clip(s.summary[lang]), kicker: "RDS · Report Data Specification",
-      footer: es ? "Mantenido por Jerónimo · Implementado por Multando y Salvajes en la Vía" : "Maintained by Jerónimo · Implemented by Multando and Salvajes en la Vía" };
+      footer: es ? "Mantenido por Jerónimo · En implementación en Bogotá" : "Maintained by Jerónimo · Being implemented in Bogotá" };
   return { ...base, title: es ? `${s.acronym} — ${s.name}: versiones, validador y adopción · dataschema.co` : `${s.acronym} — ${s.name}: versions, validator and adoption · dataschema.co`,
     ogTitle: s.name, description: clip(s.summary[lang]), kicker: `${s.acronym} · ${s.domain[lang]}`,
     footer: `${es ? "Responsable" : "Steward"}: ${s.steward} · ${s.license}` };

@@ -124,9 +124,9 @@ def rds_declared() -> list[dict]:
     bogota = (4.711, -74.0721)  # city centre; both entries are city-level
     base = {"standard": "rds", "place": "Bogotá", "country": "CO", "source": RDS, "versions": ["0.1"]}
     return [
-        {**base, "id": "rds:multando", "organization": "Multando", "name": "Client", "lat": bogota[0], "lon": bogota[1], "url": "https://multando.com"},
+        {**base, "id": "rds:multando", "organization": "Multando", "name": "Client (open source)", "lat": bogota[0], "lon": bogota[1], "url": "https://multando.com"},
         {**base, "id": "rds:salvajes-en-la-via", "organization": "Secretaría Distrital de Movilidad de Bogotá",
-         "name": "Salvajes en la Vía", "lat": 4.7085, "lon": -74.0752, "url": "https://www.movilidadbogota.gov.co"},
+         "name": "Salvajes en la Vía (receiver for co.bogota)", "lat": 4.7085, "lon": -74.0752, "url": "https://www.movilidadbogota.gov.co"},
     ]
 
 

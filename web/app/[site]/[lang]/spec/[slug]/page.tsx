@@ -33,7 +33,7 @@ export default async function SpecPage({ params }: { params: Promise<{ site: str
     <div className="mx-auto max-w-6xl px-5 py-12 grid md:grid-cols-[220px_1fr] gap-12">
       <JsonLd data={pageGraph("rds", lang, `spec/${slug}`)} />
       <aside className="md:sticky md:top-6 self-start">
-        <div className="kicker mb-3">RDS 0.2 · {t(lang).spec}</div>
+        <div className="kicker mb-3">RDS 0.3 · {t(lang).spec}</div>
         <nav className="flex flex-col text-sm border-l border-line">
           {docs.map((d) => (
             <a key={d.slug} href={`/${lang}/spec/${d.slug}`}

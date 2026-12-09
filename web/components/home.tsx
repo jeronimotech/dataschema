@@ -32,7 +32,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="font-mono text-3xl font-medium" style={{ color: rds.accent }}>RDS</span>
             <span className="text-xl font-medium">{rds.name}</span>
-            <span className="font-mono text-[11px] uppercase tracking-wider border border-line rounded px-2 py-0.5">v0.2 · {d.draft}</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider border border-line rounded px-2 py-0.5">v0.3 · {d.draft}</span>
           </div>
           <p className="text-lg max-w-3xl leading-relaxed">{rds.summary[lang]}</p>
           <div className="mt-5 font-mono text-sm" style={{ color: rds.accent }}>rds.dataschema.co →</div>

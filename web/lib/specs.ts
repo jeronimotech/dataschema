@@ -33,6 +33,6 @@ export function getDoc(lang: Lang, slug: string): Doc | undefined {
 }
 
 export function readCategories(): { code: string; status: string; name: Record<string, string> }[] {
-  const p = path.join(SPECS_DIR, "rds", "taxonomy", "0.2", "categories.json");
+  const p = path.join(SPECS_DIR, "rds", "taxonomy", "0.3", "categories.json");
   return JSON.parse(fs.readFileSync(p, "utf8")).categories;
 }

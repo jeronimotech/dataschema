@@ -26,7 +26,7 @@ const API_SECTION = `## API (free, no key, CORS enabled)
 - [OpenAPI 3.1 description](${API_PUBLIC}/openapi.json) · [interactive docs](${API_PUBLIC}/docs)
 - \`GET ${API_PUBLIC}/v1/standards\`: every standard and the versions it can validate.
 - \`GET ${API_PUBLIC}/v1/standards/{standard}/{version}/types\`: document types for one version (e.g. \`mds/1.2.0\` → \`provider/trips\`, …).
-- \`POST ${API_PUBLIC}/v1/validate/{standard}/{version}/{doc_type}\` with a JSON body: returns \`{"valid": bool, "errors": [{"path", "message", …}]}\`. Examples: \`rds/0.2/report\`, \`mds/2.0/trip\`, \`cds/1.1/curb_event\`, \`gbfs/2.3/station_status\`, \`wzdx/4.2/WorkZoneFeed\`, \`open311/georeport-v2/service-requests\`.
+- \`POST ${API_PUBLIC}/v1/validate/{standard}/{version}/{doc_type}\` with a JSON body: returns \`{"valid": bool, "errors": [{"path", "message", …}]}\`. Examples: \`rds/0.3/report\`, \`mds/2.0/trip\`, \`cds/1.1/curb_event\`, \`gbfs/2.3/station_status\`, \`wzdx/4.2/WorkZoneFeed\`, \`open311/georeport-v2/service-requests\`.
 - \`POST ${API_PUBLIC}/v1/validate/gtfs/schedule\` (multipart field \`file\`, a GTFS zip): structural checks (files, columns, keys, references, formats).
 - Conversions: \`POST /v1/convert/open311-to-rds\`, \`/v1/convert/rds-to-open311\`, \`/v1/convert/rds-to-cds-event\`, \`/v1/convert/cds-event-to-rds-status\`.
 - \`GET ${API_PUBLIC}/v1/implementations[?standard=gtfs]\`: GeoJSON of known implementations (source and license on every feature).`;
@@ -75,14 +75,14 @@ ${API_SECTION}
     const files = docFile("en");
     return `# RDS — Report Data Specification
 
-> ${s.summary.en} RDS 0.2 is a public draft, maintained by Jerónimo (founding sponsor) and being implemented by Salvajes en la Vía, the report receiver of Bogotá's Mobility Secretariat (SDM), and by Multando.com, the open-source client it came from (conformance self-declared, verification pending). It replaces the unmaintained Open311 GeoReport v2 and interoperates with CDS 1.1 for parking violations. Spec: CC BY 4.0. Schemas and code: Apache-2.0.
+> ${s.summary.en} RDS 0.3 is a public draft, maintained by Jerónimo (founding sponsor) and being implemented by Salvajes en la Vía, the report receiver of Bogotá's Mobility Secretariat (SDM), and by Multando.com, the open-source client it came from (conformance self-declared, verification pending). It replaces the unmaintained Open311 GeoReport v2 and interoperates with CDS 1.1 for parking violations. Spec: CC BY 4.0. Schemas and code: Apache-2.0.
 
 Key facts:
 - Objects: Report, Status Event (event-sourced lifecycle: submitted → received → under_review → accepted → in_progress → resolved/rejected/duplicate/referred/withdrawn → closed) and Public Report (privacy-scrubbed projection).
 - Shared dot-code category taxonomy (e.g. \`traffic.parking.bike_lane\`), with stable and provisional codes, names in English and Spanish.
 - Privacy classes (public, restricted, sensitive); evidence carries a SHA-256 hash.
 - Interfaces: Intake API, HMAC-signed webhooks, Public Feed API. Conformance levels: Core, Intake, Webhooks, Feed. Version header: \`RDS-Version\`.
-- Validate: \`POST ${API_PUBLIC}/v1/validate/rds/0.2/report\` (also \`status-event\`, \`public-report\`).
+- Validate: \`POST ${API_PUBLIC}/v1/validate/rds/0.3/report\` (also \`status-event\`, \`public-report\`).
 
 ## Specification (Markdown)
 
@@ -90,10 +90,10 @@ ${docs.map((d, i) => `- [${d.title}](${RDS}/docs/en/${files[i]}): ${mdLead(d.bod
 
 ## Machine-readable
 
-- [Report JSON Schema](${RDS}/schemas/0.2/report.json) · [Status Event](${RDS}/schemas/0.2/status-event.json) · [Public Report](${RDS}/schemas/0.2/public-report.json) · [Common definitions](${RDS}/schemas/0.2/common.json)
-- [Category taxonomy](${RDS}/taxonomy/0.2/categories.json)
-- [OpenAPI 3.1 (intake, feed, webhooks)](${RDS}/openapi/0.2/rds.yaml)
-- Examples: [report](${RDS}/examples/0.2/report.traffic.json), [resolved status event](${RDS}/examples/0.2/status-event.resolved.json), [public report](${RDS}/examples/0.2/public-report.json), [Open311 request](${RDS}/examples/0.2/open311.service-request.json), [Open311 service-code map](${RDS}/examples/0.2/open311.service-code-map.csv)
+- [Report JSON Schema](${RDS}/schemas/0.3/report.json) · [Status Event](${RDS}/schemas/0.3/status-event.json) · [Public Report](${RDS}/schemas/0.3/public-report.json) · [Common definitions](${RDS}/schemas/0.3/common.json)
+- [Category taxonomy](${RDS}/taxonomy/0.3/categories.json)
+- [OpenAPI 3.1 (intake, feed, webhooks)](${RDS}/openapi/0.3/rds.yaml)
+- Examples: [report](${RDS}/examples/0.3/report.traffic.json), [resolved status event](${RDS}/examples/0.3/status-event.resolved.json), [public report](${RDS}/examples/0.3/public-report.json), [Open311 request](${RDS}/examples/0.3/open311.service-request.json), [Open311 service-code map](${RDS}/examples/0.3/open311.service-code-map.csv)
 
 ## Optional
 
@@ -137,5 +137,5 @@ export function llmsFullTxt(site: Site): string {
   const body = docFile("en")
     .map((f) => fs.readFileSync(path.join(SPECS_DIR, "rds", "docs", "en", f), "utf8").replace(/^---\n[\s\S]*?\n---\n?/, ""))
     .join("\n\n---\n\n");
-  return `${head}\n\n---\n\n# RDS 0.2 — full specification (English)\n\nSource: ${RDS}/docs/en/ · License: CC BY 4.0\n\n${body}\n`;
+  return `${head}\n\n---\n\n# RDS 0.3 — full specification (English)\n\nSource: ${RDS}/docs/en/ · License: CC BY 4.0\n\n${body}\n`;
 }

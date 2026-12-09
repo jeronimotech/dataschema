@@ -80,7 +80,8 @@ STANDARDS: dict[str, Standard] = {
             repo="",
             owned=True,
             versions=(
-                Version("0.2", "current", "builtin", released="2026-12-09", notes="Draft. Adds taxonomy, reason and outcome codes from the Bogotá implementation"),
+                Version("0.3", "current", "builtin", released="2026-12-09", notes="Draft. Eight traffic codes proposed by Multando"),
+                Version("0.2", "supported", "builtin", released="2026-12-09", notes="Draft. Adds taxonomy, reason and outcome codes from the Bogotá implementation"),
                 Version("0.1", "supported", "builtin", released="2026-12-07", notes="Draft"),
             ),
         ),

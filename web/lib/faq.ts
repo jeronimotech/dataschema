@@ -31,7 +31,7 @@ export function rdsFaq(lang: Lang): QA[] {
         { q: "¿Cómo se relaciona RDS con CDS?", a: "CDS 1.1 (Curb Data Specification, de la OMF) tiene eventos de infracción de estacionamiento en la vía. Un reporte RDS de mal parqueo se puede convertir en un evento CDS vehicle_violation_start, y los eventos CDS se pueden convertir en eventos de estado RDS. La API de dataschema.co hace ambas conversiones." },
         { q: "¿Quién mantiene y quién usa RDS?", a: "Lo mantiene Jerónimo, que también es su sponsor fundador. Están en implementación Salvajes en la Vía, el receptor de reportes de la Secretaría Distrital de Movilidad de Bogotá, y Multando.com, el proyecto de código abierto del que salió y que será cliente. Su conformidad es autodeclarada hasta que Jerónimo la verifique. Cualquier organización puede postularse como sponsor." },
         { q: "¿Qué licencia tiene RDS?", a: "La especificación es CC BY 4.0; los esquemas JSON, la OpenAPI y el código son Apache-2.0. Se puede implementar libremente, también en productos comerciales." },
-        { q: "¿Cómo valido un reporte RDS?", a: `En el validador web de dataschema.co o con la API: POST ${API_PUBLIC}/v1/validate/rds/0.2/report con el JSON del reporte. También se validan status-event y public-report.` },
+        { q: "¿Cómo valido un reporte RDS?", a: `En el validador web de dataschema.co o con la API: POST ${API_PUBLIC}/v1/validate/rds/0.3/report con el JSON del reporte. También se validan status-event y public-report.` },
       ]
     : [
         { q: "What is RDS (Report Data Specification)?", a: "An open standard for the reports people make about their city — a car on the bike lane, a broken traffic light, a pothole — and for everything that happens to them afterwards: intake, review, referral to the competent agency and outcome. It starts with traffic and is designed for any city topic." },
@@ -39,7 +39,7 @@ export function rdsFaq(lang: Lang): QA[] {
         { q: "How does RDS relate to CDS?", a: "CDS 1.1 (the OMF Curb Data Specification) has curb parking-violation events. An RDS parking report can be converted into a CDS vehicle_violation_start event, and CDS events can be converted into RDS status events. The dataschema.co API does both conversions." },
         { q: "Who maintains and who uses RDS?", a: "It is maintained by Jerónimo, also its founding sponsor. It is being implemented by Salvajes en la Vía, the report receiver of Bogotá's District Mobility Secretariat (SDM), and by Multando.com, the open-source project it came from, as a client. Their conformance is self-declared until Jerónimo verifies it. Any organisation can apply to become a sponsor." },
         { q: "What is the RDS license?", a: "The specification is CC BY 4.0; the JSON Schemas, the OpenAPI description and the code are Apache-2.0. It can be implemented freely, including in commercial products." },
-        { q: "How do I validate an RDS report?", a: `With the dataschema.co web validator or the API: POST ${API_PUBLIC}/v1/validate/rds/0.2/report with the report JSON. status-event and public-report are validated too.` },
+        { q: "How do I validate an RDS report?", a: `With the dataschema.co web validator or the API: POST ${API_PUBLIC}/v1/validate/rds/0.3/report with the report JSON. status-event and public-report are validated too.` },
       ];
 }
 

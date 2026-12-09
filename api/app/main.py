@@ -167,7 +167,7 @@ async def _read_json(request: Request) -> Any:
     description=(
         "Body: the JSON document. `doc_type` comes from `GET /v1/standards/{standard}/{version}/types` "
         "(e.g. `mds/1.2.0/provider/trips`, `mds/2.0/trip`, `cds/1.1/curb_event`, `gbfs/2.3/station_status`, "
-        "`wzdx/4.2/WorkZoneFeed`, `rds/0.1/report`, `open311/georeport-v2/service-requests`).\n\n"
+        "`wzdx/4.2/WorkZoneFeed`, `rds/0.2/report`, `open311/georeport-v2/service-requests`).\n\n"
         "For OpenAPI-model standards (MDS 2.x, CDS), a list or an envelope with a list (`data`, or the plural of the "
         "type such as `trips`) is unwrapped and each item validated; disable with `unwrap=false`."
     ),

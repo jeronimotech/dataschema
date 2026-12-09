@@ -14,7 +14,7 @@ from typing import Any
 from .registry import get_version
 from .validate import validate_document
 
-RDS_VERSION = "0.1"
+RDS_VERSION = "0.2"
 
 
 def _now() -> str:

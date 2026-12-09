@@ -79,7 +79,10 @@ STANDARDS: dict[str, Standard] = {
             homepage="https://rds.dataschema.co",
             repo="",
             owned=True,
-            versions=(Version("0.1", "current", "builtin", released="2026-12", notes="Draft"),),
+            versions=(
+                Version("0.2", "current", "builtin", released="2026-12-09", notes="Draft. Adds taxonomy, reason and outcome codes from the Bogotá implementation"),
+                Version("0.1", "supported", "builtin", released="2026-12-07", notes="Draft"),
+            ),
         ),
         Standard(
             id="mds",

@@ -40,7 +40,7 @@ export function pageGraph(site: Site, lang: Lang, page: string): object {
     graph.push(crumbs([home, { name: info.kicker, url }]));
   } else if (site === "rds") {
     const spec = { "@type": "CreativeWork", "@id": "https://rds.dataschema.co/#spec", name: "RDS — Report Data Specification", alternateName: "RDS",
-      version: "0.1", creativeWorkStatus: "Draft", url: pageUrl("rds", lang, ""), description: byId("rds")!.summary[lang],
+      version: "0.2", creativeWorkStatus: "Draft", url: pageUrl("rds", lang, ""), description: byId("rds")!.summary[lang],
       license: "https://creativecommons.org/licenses/by/4.0/", author: { "@id": ORG_ID }, maintainer: { "@id": ORG_ID }, funder: { "@id": ORG_ID },
       sameAs: ["https://github.com/jeronimotech/rds"], inLanguage: ["en", "es"],
       about: lang === "es" ? ["reportes ciudadanos", "infracciones de tránsito", "datos abiertos"] : ["citizen reports", "traffic violations", "open data"] };

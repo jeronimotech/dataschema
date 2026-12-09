@@ -56,7 +56,7 @@ export function ValidatorApp({ lang }: { lang: "en" | "es" }) {
     const f = RDS_EXAMPLES[type];
     if (!f) return;
     const proto = ROOT_DOMAIN.includes("localhost") ? "http" : "https";
-    const r = await fetch(`${proto}://rds.${ROOT_DOMAIN}/examples/0.1/${f}`);
+    const r = await fetch(`${proto}://rds.${ROOT_DOMAIN}/examples/${ver}/${f}`);
     setText(JSON.stringify(await r.json(), null, 2));
   }
 

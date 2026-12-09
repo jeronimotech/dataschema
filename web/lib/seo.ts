@@ -6,7 +6,7 @@ import { byId } from "./standards";
 
 /** Versions validated by api.dataschema.co (mirror of api/app/registry.py; keep in sync). */
 export const VERSIONS: Record<string, string[]> = {
-  rds: ["0.1"],
+  rds: ["0.2", "0.1"],
   mds: ["2.x-main", "2.0", "1.2.0", "1.1.0", "1.0.0"],
   cds: ["1.1", "1.0"],
   gbfs: ["3.2-RC", "3.1", "3.0", "2.3", "2.2", "2.1", "2.0", "1.1", "1.0"],
@@ -103,9 +103,9 @@ export function pageInfo(site: Site, lang: Lang, page: string): PageInfo {
   if (site === "rds" && page.startsWith("spec/")) {
     const doc = listDocs(lang).find((x) => `spec/${x.slug}` === page);
     const title = doc?.title ?? "RDS";
-    return { ...base, type: "article", title: `${title} — RDS 0.1 · dataschema.co`, ogTitle: title,
+    return { ...base, type: "article", title: `${title} — RDS 0.2 · dataschema.co`, ogTitle: title,
       description: clip(doc ? mdLead(doc.body) || s.summary[lang] : s.summary[lang]),
-      kicker: `RDS 0.1 · ${es ? "Especificación" : "Specification"} · ${String((doc?.order ?? 0) + 1).padStart(2, "0")}`,
+      kicker: `RDS 0.2 · ${es ? "Especificación" : "Specification"} · ${String((doc?.order ?? 0) + 1).padStart(2, "0")}`,
       footer: es ? "Borrador · CC BY 4.0 · Mantenido por Jerónimo" : "Draft · CC BY 4.0 · Maintained by Jerónimo" };
   }
   if (site === "rds")
@@ -146,7 +146,7 @@ export function pageMetadata(site: Site, lang: Lang, page: string, opts: { index
       locale: lang === "es" ? "es_CO" : "en_US",
       alternateLocale: lang === "es" ? ["en_US"] : ["es_CO"],
       images: [{ url: img, width: 1200, height: 630, alt: info.ogTitle, type: "image/png" }],
-      ...(info.type === "article" ? { authors: [ORG.url], section: "RDS 0.1" } : {}),
+      ...(info.type === "article" ? { authors: [ORG.url], section: "RDS 0.2" } : {}),
     },
     twitter: { card: "summary_large_image", title: info.title, description: info.description, images: [{ url: img, alt: info.ogTitle }] },
     robots: index

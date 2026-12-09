@@ -30,7 +30,7 @@ export function RdsLanding({ lang }: { lang: Lang }) {
       <section className="mx-auto max-w-6xl px-5 pt-16 pb-14">
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <span className="kicker">Report Data Specification</span>
-          <span className="font-mono text-[11px] uppercase tracking-wider border rounded px-2 py-0.5" style={{ borderColor: ACCENT, color: ACCENT }}>v0.1 · {d.draft}</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider border rounded px-2 py-0.5" style={{ borderColor: ACCENT, color: ACCENT }}>v0.2 · {d.draft}</span>
         </div>
         <h1 className="text-5xl md:text-7xl font-semibold tracking-[-0.035em] leading-[0.98] max-w-5xl">
           {es ? <>Reportes ciudadanos que <span style={{ color: ACCENT }}>llegan</span>, se atienden y <span style={{ color: ACCENT }}>responden</span>.</> : <>Citizen reports that <span style={{ color: ACCENT }}>arrive</span>, get handled, and <span style={{ color: ACCENT }}>answer back</span>.</>}
@@ -87,7 +87,7 @@ export function RdsLanding({ lang }: { lang: Lang }) {
         <div className="border border-line rounded-lg overflow-hidden">
           <div className="grid grid-cols-2 bg-paper-2 text-xs font-mono uppercase tracking-wider">
             <div className="p-3 pl-5">Open311 GeoReport v2</div>
-            <div className="p-3 pl-5" style={{ color: ACCENT }}>RDS 0.1</div>
+            <div className="p-3 pl-5" style={{ color: ACCENT }}>RDS 0.2</div>
           </div>
           {gaps.map(([a, b]) => (
             <div key={a} className="grid grid-cols-2 border-t border-line text-sm">
@@ -117,7 +117,7 @@ export function RdsLanding({ lang }: { lang: Lang }) {
       <section className="mx-auto max-w-6xl px-5 py-12 rule grid md:grid-cols-2 gap-12">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight mb-2">{es ? "Taxonomía: tránsito" : "Taxonomy: traffic"}</h2>
-          <p className="text-sm text-ink-2 mb-5">{es ? "Códigos compartidos, estables en 0.1." : "Shared codes, stable in 0.1."} <a className="link" href={`/${lang}/spec/taxonomy`}>{d.spec} →</a></p>
+          <p className="text-sm text-ink-2 mb-5">{es ? "Códigos compartidos, estables en 0.2." : "Shared codes, stable in 0.2."} <a className="link" href={`/${lang}/spec/taxonomy`}>{d.spec} →</a></p>
           <ul className="font-mono text-[13px] space-y-1.5 columns-1">
             {traffic.slice(0, 14).map((c) => (
               <li key={c.code} className="flex justify-between gap-4 border-b border-line/70 pb-1.5">
@@ -131,10 +131,10 @@ export function RdsLanding({ lang }: { lang: Lang }) {
           <p className="text-sm text-ink-2 mb-5">{es ? "Todo es legible por máquina y validable." : "Everything is machine-readable and validatable."}</p>
           <ul className="text-sm divide-y divide-line border-y border-line">
             {[
-              ["JSON Schema 2020-12", "/schemas/0.1/report.json"],
-              ["OpenAPI 3.1", "/openapi/0.1/rds.yaml"],
-              [es ? "Taxonomía (JSON)" : "Taxonomy (JSON)", "/taxonomy/0.1/categories.json"],
-              [es ? "Ejemplos" : "Examples", "/examples/0.1/report.traffic.json"],
+              ["JSON Schema 2020-12", "/schemas/0.2/report.json"],
+              ["OpenAPI 3.1", "/openapi/0.2/rds.yaml"],
+              [es ? "Taxonomía (JSON)" : "Taxonomy (JSON)", "/taxonomy/0.2/categories.json"],
+              [es ? "Ejemplos" : "Examples", "/examples/0.2/report.traffic.json"],
               [es ? "API de validación y conversión" : "Validation & conversion API", `${API_URL}/docs`],
               ["GitHub", "https://github.com/jeronimotech/rds"],
             ].map(([k, v]) => (

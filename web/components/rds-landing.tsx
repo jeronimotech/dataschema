@@ -31,7 +31,7 @@ export function RdsLanding({ lang }: { lang: Lang }) {
       <section className="mx-auto max-w-6xl px-5 pt-16 pb-14">
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <span className="kicker">Report Data Specification</span>
-          <span className="font-mono text-[11px] uppercase tracking-wider border rounded px-2 py-0.5" style={{ borderColor: ACCENT, color: ACCENT }}>v0.3 · {d.draft}</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider border rounded px-2 py-0.5" style={{ borderColor: ACCENT, color: ACCENT }}>v0.3 · {d.released}</span>
         </div>
         <h1 className="text-5xl md:text-7xl font-semibold tracking-[-0.035em] leading-[0.98] max-w-5xl">
           {es ? <>Reportes ciudadanos que <span style={{ color: ACCENT }}>llegan</span>, se atienden y <span style={{ color: ACCENT }}>responden</span>.</> : <>Citizen reports that <span style={{ color: ACCENT }}>arrive</span>, get handled, and <span style={{ color: ACCENT }}>answer back</span>.</>}

@@ -106,7 +106,7 @@ export function pageInfo(site: Site, lang: Lang, page: string): PageInfo {
     return { ...base, type: "article", title: `${title} — RDS 0.3 · dataschema.co`, ogTitle: title,
       description: clip(doc ? mdLead(doc.body) || s.summary[lang] : s.summary[lang]),
       kicker: `RDS 0.3 · ${es ? "Especificación" : "Specification"} · ${String((doc?.order ?? 0) + 1).padStart(2, "0")}`,
-      footer: es ? "Borrador · CC BY 4.0 · Mantenido por Jerónimo" : "Draft · CC BY 4.0 · Maintained by Jerónimo" };
+      footer: es ? "v0.3 publicada · CC BY 4.0 · Mantenido por Jerónimo" : "v0.3 released · CC BY 4.0 · Maintained by Jerónimo" };
   }
   if (site === "rds")
     return { ...base, title: es ? "RDS — Report Data Specification: el estándar abierto de reportes ciudadanos" : "RDS — Report Data Specification: the open standard for citizen reports",

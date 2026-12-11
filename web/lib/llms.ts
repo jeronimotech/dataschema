@@ -75,7 +75,7 @@ ${API_SECTION}
     const files = docFile("en");
     return `# RDS — Report Data Specification
 
-> ${s.summary.en} RDS 0.3 is a public draft, maintained by Jerónimo (founding sponsor) and being implemented by Salvajes en la Vía, the report receiver of Bogotá's Mobility Secretariat (SDM), and by Multando.com, the open-source client it came from (conformance self-declared, verification pending). Sponsors: Jerónimo (founding), Multando (engineering), sabidurAI and Rumbo Digital (implementation), Trufi Association (communications). It replaces the unmaintained Open311 GeoReport v2 and interoperates with CDS 1.1 for parking violations. Spec: CC BY 4.0. Schemas and code: Apache-2.0.
+> ${s.summary.en} RDS 0.3 is a published release (pre-1.0), maintained by Jerónimo (founding sponsor) and being implemented by Salvajes en la Vía, the report receiver of Bogotá's Mobility Secretariat (SDM), and by Multando.com, the open-source client it came from (conformance self-declared, verification pending). Sponsors: Jerónimo (founding), Multando (engineering), sabidurAI and Rumbo Digital (implementation), Trufi Association (communications). It replaces the unmaintained Open311 GeoReport v2 and interoperates with CDS 1.1 for parking violations. Spec: CC BY 4.0. Schemas and code: Apache-2.0.
 
 Key facts:
 - Objects: Report, Status Event (event-sourced lifecycle: submitted → received → under_review → accepted → in_progress → resolved/rejected/duplicate/referred/withdrawn → closed) and Public Report (privacy-scrubbed projection).

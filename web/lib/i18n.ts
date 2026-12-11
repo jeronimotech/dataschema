@@ -36,6 +36,7 @@ const dict = {
     apiDocs: "API docs",
     whyRds: "Why RDS",
     draft: "Draft",
+    released: "Released",
     github: "GitHub",
   },
   es: {
@@ -73,6 +74,7 @@ const dict = {
     apiDocs: "Docs de la API",
     whyRds: "Por qué RDS",
     draft: "Borrador",
+    released: "Publicada",
     github: "GitHub",
   },
 };

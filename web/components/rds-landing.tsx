@@ -89,8 +89,14 @@ export function RdsLanding({ lang }: { lang: Lang }) {
             <li key={s.name}>
               <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 opacity-90 hover:opacity-100" title={`${s.name} · ${KIND_LABEL[lang][s.kind]}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.logo} alt={s.name} className="h-10 w-auto" loading="lazy" />
-                {s.wordmark && <span className="text-lg font-semibold">{s.name}</span>}
+                {s.tile ? (
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full" style={{ background: s.tile }}>
+                    <img src={s.logo} alt="" className="h-7 w-7" loading="lazy" />
+                  </span>
+                ) : (
+                  <img src={s.logo} alt={s.wordmark ? "" : s.name} className="h-10 w-auto" loading="lazy" />
+                )}
+                {s.wordmark && <span className="text-xl font-bold" style={s.wordmarkColor ? { color: s.wordmarkColor } : undefined}>{s.name}</span>}
               </a>
               <div className="text-xs text-ink-2 mt-1">{KIND_LABEL[lang][s.kind]}</div>
             </li>

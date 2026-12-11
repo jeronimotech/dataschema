@@ -9,7 +9,7 @@ type Sub = {
   description?: string | null; evidence_urls: string[]; has_file: boolean; evidence_filename?: string | null;
   contact_name: string; email: string; language?: string | null; reviewed_at?: string | null; review_note?: string | null;
 };
-type Sponsor = { id: string; created_at: string; organization: string; website?: string | null; contact_name: string; email: string; country?: string | null; org_type?: string | null; sponsorship_type?: string | null; message?: string | null; language?: string | null };
+type Sponsor = { id: string; created_at: string; organization: string; website?: string | null; contact_name: string; email: string; country?: string | null; org_type?: string | null; sponsorship_type?: string | null; message?: string | null; language?: string | null; status?: string };
 type Std = { id: string; acronym: string; accent: string };
 
 const T = {
@@ -48,6 +48,10 @@ export function AdminApp({ lang, standards }: { lang: "en" | "es"; standards: St
 
   async function review(id: string, decision: "approve" | "reject", note: string) {
     await api(`/v1/implementations/submissions/${id}/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ decision, note: note || null }) });
+    load();
+  }
+  async function reviewSponsor(id: string, status: "approved" | "rejected" | "new") {
+    await api(`/v1/sponsor-applications/${id}/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ status }) });
     load();
   }
   async function download(id: string, name?: string | null) {
@@ -106,6 +110,11 @@ export function AdminApp({ lang, standards }: { lang: "en" | "es"; standards: St
               <div className="text-ink-2">{[s.org_type, s.sponsorship_type, s.country, s.language].filter(Boolean).join(" · ")}</div>
               {s.message && <p className="whitespace-pre-wrap">{s.message}</p>}
               <div><span className="kicker">{t.contact}:</span> {s.contact_name} · <a className="link" href={`mailto:${s.email}`}>{s.email}</a></div>
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <span className={`font-mono text-xs uppercase tracking-wider rounded px-2 py-0.5 border ${s.status === "approved" ? "border-ink text-ink" : "border-line text-ink-2"}`}>{s.status === "approved" ? t.approved : s.status === "rejected" ? t.rejected : t.pending}</span>
+                {s.status !== "approved" && <button onClick={() => reviewSponsor(s.id, "approved")} className="border border-ink px-3 py-1 rounded text-xs font-medium">{t.restore}</button>}
+                {s.status !== "rejected" && <button onClick={() => reviewSponsor(s.id, "rejected")} className="border border-line px-3 py-1 rounded text-xs">{t.reject}</button>}
+              </div>
             </div>
           ))}
         </div>

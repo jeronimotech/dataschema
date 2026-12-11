@@ -1,4 +1,5 @@
 import { readCategories } from "@/lib/specs";
+import { SPONSORS, KIND_LABEL } from "@/lib/sponsors";
 import { t } from "@/lib/i18n";
 import { API_URL, siteUrl, type Lang } from "@/lib/sites";
 
@@ -71,10 +72,30 @@ export function RdsLanding({ lang }: { lang: Lang }) {
           </div>
           <div>
             <div className="kicker mb-2">{d.sponsors}</div>
-            <div className="text-xl font-semibold">Jerónimo</div>
+            <ul className="space-y-1">
+              {SPONSORS.map((s) => (
+                <li key={s.name}><a href={s.url} target="_blank" rel="noopener noreferrer" className={`${s.kind === "founding" ? "text-xl" : "text-base"} font-semibold link`}>{s.name}</a> <span className="text-xs text-ink-2">· {KIND_LABEL[lang][s.kind]}</span></li>
+              ))}
+            </ul>
             <a href={`/${lang}/sponsor`} className="inline-block mt-3 text-sm font-medium link" style={{ ["--accent" as string]: ACCENT }}>{d.becomeSponsor} →</a>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-12" aria-label={d.sponsors}>
+        <div className="kicker mb-4">{es ? "Con el apoyo de" : "Supported by"}</div>
+        <ul className="flex flex-wrap items-center gap-x-12 gap-y-6">
+          {SPONSORS.filter((s) => s.logo).map((s) => (
+            <li key={s.name}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 opacity-90 hover:opacity-100" title={`${s.name} · ${KIND_LABEL[lang][s.kind]}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.logo} alt={s.name} className="h-10 w-auto" loading="lazy" />
+                {s.wordmark && <span className="text-lg font-semibold">{s.name}</span>}
+              </a>
+              <div className="text-xs text-ink-2 mt-1">{KIND_LABEL[lang][s.kind]}</div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16">

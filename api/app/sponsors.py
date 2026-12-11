@@ -96,6 +96,20 @@ def list_all(limit: int = 200) -> list[dict]:
         conn.close()
 
 
+def review(rid: str, status: str, sponsorship_type: str | None = None) -> bool:
+    """Set an application's status (new | approved | rejected), optionally correcting its type."""
+    conn, ph = _connect()
+    try:
+        if sponsorship_type:
+            cur = conn.execute(f"UPDATE sponsor_applications SET status = {ph}, sponsorship_type = {ph} WHERE id = {ph}",
+                               (status, sponsorship_type, rid))
+        else:
+            cur = conn.execute(f"UPDATE sponsor_applications SET status = {ph} WHERE id = {ph}", (status, rid))
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 _hits: dict[str, deque] = defaultdict(deque)
 
 

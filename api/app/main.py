@@ -262,6 +262,16 @@ def list_sponsors(authorization: str = Header("")):
     return {"data": sponsors.list_all()}
 
 
+@app.post("/v1/sponsor-applications/{rid}/review", tags=["Sponsors"], summary="Approve or reject an application (admin)")
+def review_sponsor(rid: str, authorization: str = Header(""),
+                   status: str = Body(..., pattern=r"^(new|approved|rejected)$"),
+                   sponsorship_type: str | None = Body(None, pattern=r"^(financial|engineering|implementation|data|communications|other)$")):
+    _require_admin(authorization)
+    if not sponsors.review(rid, status, sponsorship_type):
+        raise HTTPException(404, "Application not found")
+    return {"ok": True, "status": status}
+
+
 # ----------------------------------------------------------------- implementations map
 
 @app.get("/v1/implementations", tags=["Implementations"],

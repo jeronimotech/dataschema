@@ -252,3 +252,22 @@ def test_metrics_collect_and_report(monkeypatch):
     assert any("Map" in r["key"] for r in m["breakdowns"]["clicks"])
     assert len(m["series"]) == 7
     assert all(r["key"] != "/x" for r in m["breakdowns"]["pages"])  # bots ignored
+
+
+def test_sponsor_review(tmp_path, monkeypatch):
+    from app import sponsors
+    monkeypatch.setattr(sponsors, "SQLITE_PATH", tmp_path / "s.sqlite3")
+    monkeypatch.setenv("ADMIN_TOKEN", "secret")
+    sponsors.init_db()
+    r = client.post("/v1/sponsor-applications", json={"organization": "Org Demo", "contact_name": "Ana", "email": "ana@example.org",
+                                                    "sponsorship_type": "data", "consent": True})
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+    auth = {"authorization": "Bearer secret"}
+    assert client.post(f"/v1/sponsor-applications/{rid}/review", json={"status": "approved"}).status_code == 401
+    assert client.post(f"/v1/sponsor-applications/{rid}/review", headers=auth, json={"status": "maybe"}).status_code == 422
+    assert client.post(f"/v1/sponsor-applications/{rid}/review", headers=auth,
+                       json={"status": "approved", "sponsorship_type": "implementation"}).status_code == 200
+    row = client.get("/v1/sponsor-applications", headers=auth).json()["data"][0]
+    assert row["status"] == "approved" and row["sponsorship_type"] == "implementation"
+    assert client.post("/v1/sponsor-applications/nope/review", headers=auth, json={"status": "approved"}).status_code == 404
